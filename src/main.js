@@ -51,6 +51,9 @@ function esc(s) {
 function fmt(n) {
   return new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
 }
+function fmtCell(n) {
+  return new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }).format(n);
+}
 function parsePrice(v) { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : NaN; }
 function parseQty(v) { const n = parseInt(String(v), 10); return Number.isFinite(n) ? n : NaN; }
 function lineSum(i) { return i.price * i.qty; }
@@ -104,14 +107,14 @@ function render() {
       tr.innerHTML =
         '<td class="c-num">' + (idx + 1) + '</td>' +
         '<td class="c-name" title="' + esc(item.name) + '">' + esc(item.name) + '</td>' +
-        '<td class="c-price">' + fmt(item.price) + '</td>' +
+        '<td class="c-price">' + fmtCell(item.price) + '</td>' +
         '<td class="c-qty">' + item.qty + '</td>' +
-        '<td class="c-sum">' + fmt(lineSum(item)) + '</td>' +
+        '<td class="c-sum">' + fmtCell(lineSum(item)) + '</td>' +
         '<td class="c-act">' +
           '<button class="icon-btn edit" data-action="edit" data-id="' + item.id + '" aria-label="Редактировать">' +
-            '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></button>' +
+            '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></button>' +
           '<button class="icon-btn del" data-action="delete" data-id="' + item.id + '" aria-label="Удалить">' +
-            '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
+            '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
         '</td>';
       els.tbody.appendChild(tr);
     });
@@ -162,13 +165,11 @@ async function saveItem() {
   await persist(); render(); closeModal();
 }
 
-function showSnack(text, onUndo) {
+function showSnack(text, snap) {
   clearTimeout(undoTimer);
-  undoSnapshot = items.slice();
+  undoSnapshot = snap;
   els.snackText.textContent = text;
-  els.snackUndo.onclick = async () => {
-    items = undoSnapshot; await persist(); render(); hideSnack();
-  };
+  els.snackUndo.onclick = async () => { items = undoSnapshot; await persist(); render(); hideSnack(); };
   els.snack.classList.add('show');
   undoTimer = setTimeout(hideSnack, 5000);
 }
@@ -180,12 +181,7 @@ async function deleteItem(id) {
   const snap = items.slice();
   items = items.filter(i => i.id !== id);
   await persist(); render();
-  undoSnapshot = snap;
-  clearTimeout(undoTimer);
-  els.snackText.textContent = '«' + it.name + '» удалён';
-  els.snackUndo.onclick = async () => { items = snap; await persist(); render(); hideSnack(); };
-  els.snack.classList.add('show');
-  undoTimer = setTimeout(hideSnack, 5000);
+  showSnack('«' + it.name + '» удалён', snap);
 }
 
 async function clearAll() {
@@ -193,12 +189,7 @@ async function clearAll() {
   items = [];
   await persist(); render();
   els.confirm.classList.remove('open');
-  undoSnapshot = snap;
-  clearTimeout(undoTimer);
-  els.snackText.textContent = 'Таблица очищена';
-  els.snackUndo.onclick = async () => { items = snap; await persist(); render(); hideSnack(); };
-  els.snack.classList.add('show');
-  undoTimer = setTimeout(hideSnack, 5000);
+  showSnack('Таблица очищена', snap);
 }
 
 function openSheet() {
