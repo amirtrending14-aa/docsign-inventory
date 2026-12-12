@@ -45,17 +45,17 @@ function render() {
         grandTotal += sum;
 
         const tr = document.createElement('tr');
-        tr.innerHTML = 
-            <td></td>
-            <td></td>
-            <td></td>
-            <td></td>
-            <td></td>
+        tr.innerHTML = `
+            <td>${idx + 1}</td>
+            <td>${item.name}</td>
+            <td>${formatNum(item.price)}</td>
+            <td>${item.qty}</td>
+            <td>${formatNum(sum)}</td>
             <td>
-                <button class="btn-icon edit" data-id="">?</button>
-                <button class="btn-icon del" data-id="">?</button>
+                <button class="btn-icon edit" data-id="${item.id}">✎</button>
+                <button class="btn-icon del" data-id="${item.id}">✕</button>
             </td>
-        ;
+        `;
         els.tbody.appendChild(tr);
     });
 
@@ -66,12 +66,12 @@ function openModal(id = null) {
     editingId = id;
     if (id) {
         const item = items.find(i => i.id === id);
-        els.title.textContent = '�������������';
+        els.title.textContent = 'Редактировать';
         els.name.value = item.name;
         els.price.value = item.price;
         els.qty.value = item.qty;
     } else {
-        els.title.textContent = '����� �����';
+        els.title.textContent = 'Новый товар';
         els.name.value = '';
         els.price.value = '';
         els.qty.value = '1';
@@ -91,7 +91,7 @@ async function handleSave() {
     const qty = parseInt(els.qty.value, 10);
 
     if (!name || isNaN(price) || isNaN(qty) || price < 0 || qty < 0) {
-        alert('��������� ��� ���� ���������');
+        alert('Заполните все поля корректно');
         return;
     }
 
@@ -110,7 +110,7 @@ async function handleSave() {
 }
 
 async function handleDelete(id) {
-    if (!confirm('������� �����?')) return;
+    if (!confirm('Удалить товар?')) return;
     items = items.filter(i => i.id !== id);
     await saveData();
     render();
@@ -118,13 +118,12 @@ async function handleDelete(id) {
 
 async function handleClear() {
     if (items.length === 0) return;
-    if (!confirm('�������� ��� �������? ������ ����� �������.')) return;
+    if (!confirm('Очистить ВСЮ таблицу? Данные будут удалены.')) return;
     items = [];
     await saveData();
     render();
 }
 
-// Event Listeners
 els.btnAdd.addEventListener('click', () => openModal());
 els.btnCancel.addEventListener('click', closeModal);
 els.btnSave.addEventListener('click', handleSave);
@@ -142,5 +141,4 @@ els.modal.addEventListener('click', (e) => {
     if (e.target === els.modal) closeModal();
 });
 
-// Init
 loadData();
