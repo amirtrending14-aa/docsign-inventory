@@ -66,12 +66,12 @@ function openModal(id = null) {
     editingId = id;
     if (id) {
         const item = items.find(i => i.id === id);
-        els.title.textContent = 'Редактировать';
+        els.title.textContent = 'пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ';
         els.name.value = item.name;
         els.price.value = item.price;
         els.qty.value = item.qty;
     } else {
-        els.title.textContent = 'Новый товар';
+        els.title.textContent = 'пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ';
         els.name.value = '';
         els.price.value = '';
         els.qty.value = '1';
@@ -91,7 +91,7 @@ async function handleSave() {
     const qty = parseInt(els.qty.value, 10);
 
     if (!name || isNaN(price) || isNaN(qty) || price < 0 || qty < 0) {
-        alert('Заполните все поля корректно');
+        alert('пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ');
         return;
     }
 
@@ -110,7 +110,7 @@ async function handleSave() {
 }
 
 async function handleDelete(id) {
-    if (!confirm('Удалить товар?')) return;
+    if (!confirm('пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ?')) return;
     items = items.filter(i => i.id !== id);
     await saveData();
     render();
@@ -118,7 +118,7 @@ async function handleDelete(id) {
 
 async function handleClear() {
     if (items.length === 0) return;
-    if (!confirm('Очистить ВСЮ таблицу? Данные будут удалены.')) return;
+    if (!confirm('пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ? пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ.')) return;
     items = [];
     await saveData();
     render();
