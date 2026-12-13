@@ -14,7 +14,10 @@
   "type": "module",
   "dependencies": {
     "@capacitor/core": "^9.2.0",
-    "@capacitor/preferences": "^9.0.2"
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/preferences": "^9.0.2",
+    "@capacitor/share": "^9.0.2",
+    "pdfmake": "^0.3.16"
   },
   "devDependencies": {
     "@capacitor/android": "^9.2.0",

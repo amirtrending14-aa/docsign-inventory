@@ -21,11 +21,26 @@
         <span class="brand-sub">офлайн · данные на телефоне</span>
       </div>
     </div>
-    <div class="total-badge" title="Общий итог">
+    <button id="btn-total" class="total-badge" title="Общий итог">
       <span class="total-label">Итого</span>
       <span class="total-value"><span id="grand-total">0,00</span>&nbsp;с.</span>
-    </div>
+    </button>
   </header>
+
+  <div class="toolbar">
+    <label class="search">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="search" type="text" autocomplete="off" placeholder="Поиск товара…">
+    </label>
+    <select id="sort" class="sort" aria-label="Сортировка">
+      <option value="insert">Как добавлено</option>
+      <option value="sum">Сумма ↓</option>
+      <option value="qty">Кол-во ↓</option>
+      <option value="price">Цена ↓</option>
+      <option value="name">Имя А-Я</option>
+      <option value="date">Новые сначала</option>
+    </select>
+  </div>
 
   <main class="table-wrap">
     <table class="grid">
@@ -41,19 +56,24 @@
       </thead>
       <tbody id="table-body"></tbody>
     </table>
+    <p class="hint">Нажмите на строку товара, чтобы изменить количество</p>
   </main>
 
   <footer class="actions">
     <button id="btn-add" class="btn btn-primary">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       Товар
     </button>
-    <button id="btn-total" class="btn btn-amber">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5H7l6 7-6 7h11"/></svg>
-      Итог
+    <button id="btn-analytics" class="btn btn-teal">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+      Анализ
+    </button>
+    <button id="btn-export" class="btn btn-amber">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
+      Экспорт
     </button>
     <button id="btn-clear" class="btn btn-ghost-danger">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>
       Очистить
     </button>
   </footer>
@@ -64,7 +84,7 @@
     <h2 id="modal-title">Новый товар</h2>
     <label class="field">
       <span>Наименование</span>
-      <input id="input-name" type="text" autocomplete="off" maxlength="80" placeholder="Например: Мука, 1 кг">
+      <input id="input-name" type="text" autocomplete="off" maxlength="80" placeholder="Например: Кола, 0.5 л">
     </label>
     <div class="field-row">
       <label class="field">
@@ -72,7 +92,7 @@
         <input id="input-price" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00">
       </label>
       <div class="field">
-        <span>Количество</span>
+        <span>Количество, шт</span>
         <div class="stepper">
           <button id="qty-minus" type="button" class="step" aria-label="Уменьшить">−</button>
           <input id="input-qty" type="text" inputmode="numeric" autocomplete="off" value="1">
@@ -88,6 +108,43 @@
   </div>
 </div>
 
+<div id="qmodal" class="overlay" role="dialog" aria-modal="true">
+  <div class="card">
+    <h2 id="q-title">Товар</h2>
+    <div class="q-chips">
+      <span class="chip" id="q-price-chip">Цена: 0,00 с.</span>
+      <span class="chip chip-soft" id="q-dates">—</span>
+    </div>
+    <div class="field">
+      <span>Количество, шт</span>
+      <div class="stepper stepper-big">
+        <button id="q-minus" type="button" class="step" aria-label="Уменьшить">−</button>
+        <input id="q-qty" type="text" inputmode="numeric" autocomplete="off" value="1">
+        <button id="q-plus" type="button" class="step" aria-label="Увеличить">+</button>
+      </div>
+    </div>
+    <div class="preview">Новая сумма: <strong id="q-sum">0,00 с.</strong></div>
+    <button id="q-unlock" class="btn btn-unlock">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0"/></svg>
+      Изменить цену и название
+    </button>
+    <div id="q-full" class="q-full">
+      <label class="field">
+        <span>Наименование</span>
+        <input id="q-name" type="text" autocomplete="off" maxlength="80">
+      </label>
+      <label class="field">
+        <span>Цена, с.</span>
+        <input id="q-price" type="text" inputmode="decimal" autocomplete="off">
+      </label>
+    </div>
+    <div class="card-actions">
+      <button id="q-save" class="btn btn-primary">Сохранить</button>
+      <button id="q-cancel" class="btn btn-neutral">Отмена</button>
+    </div>
+  </div>
+</div>
+
 <div id="confirm" class="overlay" role="dialog" aria-modal="true">
   <div class="card card-sm">
     <h2>Очистить таблицу?</h2>
@@ -96,6 +153,29 @@
       <button id="btn-confirm-yes" class="btn btn-danger">Удалить всё</button>
       <button id="btn-confirm-no" class="btn btn-neutral">Отмена</button>
     </div>
+  </div>
+</div>
+
+<div id="xmodal" class="overlay overlay-bottom" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <h2>Экспорт и печать</h2>
+    <p class="muted">Файл откроется в меню «Поделиться»: выберите принтер по Wi-Fi, Excel, Word или сохраните в память телефона.</p>
+    <div class="x-grid">
+      <button id="x-pdf" class="x-btn x-pdf">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6M9 11h2"/></svg>
+        <strong>PDF</strong><span>для печати</span>
+      </button>
+      <button id="x-word" class="x-btn x-word">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13l1.5 5L12 13l2.5 5L16 13"/></svg>
+        <strong>Word</strong><span>документ .doc</span>
+      </button>
+      <button id="x-excel" class="x-btn x-excel">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 12l6 6M15 12l-6 6"/></svg>
+        <strong>Excel</strong><span>таблица .xlsx</span>
+      </button>
+    </div>
+    <button id="x-close" class="btn btn-neutral btn-wide">Закрыть</button>
   </div>
 </div>
 
@@ -109,6 +189,41 @@
       <div class="sum-row sum-grand"><span>Общая стоимость</span><strong id="sum-total">0,00 с.</strong></div>
     </div>
     <button id="btn-sheet-close" class="btn btn-primary btn-wide">Закрыть</button>
+  </div>
+</div>
+
+<div id="apage" class="page" role="dialog" aria-modal="true">
+  <header class="page-top">
+    <button id="a-back" class="icon-back" aria-label="Назад">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <h2>Анализ склада</h2>
+    <button id="a-snapshot" class="btn btn-amber btn-snap">Срез месяца</button>
+  </header>
+  <div class="page-body">
+    <section class="a-card">
+      <h3>Сейчас на складе</h3>
+      <div class="a-now">
+        <div id="a-donut" class="donut-box"></div>
+        <div class="a-now-stats">
+          <div class="stat"><span>Позиций</span><strong id="a-pos">0</strong></div>
+          <div class="stat"><span>Единиц</span><strong id="a-units">0</strong></div>
+          <div class="stat stat-grand"><span>Стоимость</span><strong id="a-total">0,00 с.</strong></div>
+        </div>
+      </div>
+      <div id="a-legend" class="legend"></div>
+    </section>
+    <section class="a-card">
+      <h3>История по месяцам</h3>
+      <div id="a-bars" class="bars-box"></div>
+      <div id="a-history" class="history"></div>
+      <button id="a-snapshot-2" class="btn btn-teal btn-wide">Сохранить срез текущего месяца</button>
+    </section>
+    <section class="a-card">
+      <h3>Сравнение с прошлым месяцем</h3>
+      <select id="a-compare" class="sort sort-wide"></select>
+      <div id="a-compare-body" class="compare"></div>
+    </section>
   </div>
 </div>
 
