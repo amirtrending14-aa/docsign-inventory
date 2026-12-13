@@ -8,8 +8,6 @@ import pdfFonts from 'pdfmake/build/vfs_fonts';
 const vfs = (pdfFonts && pdfFonts.pdfMake && pdfFonts.pdfMake.vfs) || (pdfFonts && pdfFonts.vfs) || pdfFonts;
 pdfMake.vfs = vfs;
 
-const HUES = ['#2563eb', '#f59e0b', '#16a34a', '#e11d48', '#0ea5e9', '#a855f7', '#14b8a6', '#64748b'];
-
 function fmt(n) {
   return new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
 }
@@ -26,6 +24,9 @@ function stamp() {
 function fileStamp() {
   const d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 function rows(items) {
   return items.map((i, idx) => ({
@@ -147,9 +148,3 @@ export async function exportWord(items) {
     '<p class="meta">DocSign Inventory · офлайн-учёт · данные хранятся на устройстве</p></body></html>';
   return deliver('Uchet-tovar_' + fileStamp() + '.doc', 'application/msword', b64utf8(html));
 }
-
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
-
-export { HUES, fmt, fmtDate };

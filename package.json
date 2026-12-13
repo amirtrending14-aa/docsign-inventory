@@ -18,7 +18,7 @@
     "@capacitor/preferences": "^9.0.2",
     "@capacitor/share": "^9.0.2",
     "pdfmake": "^0.3.16",
-    "xlsx": "^0.18.5"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@capacitor/android": "^9.2.0",

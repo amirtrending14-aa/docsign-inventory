@@ -1,11 +1,12 @@
 import { Preferences } from '@capacitor/preferences';
-import { exportPdf, exportWord, exportExcel, HUES, fmt, fmtDate } from './export.js';
 
 const ITEMS_KEY = 'docsign_inventory_items';
 const SEED_KEY = 'docsign_inventory_seeded_v2';
 const SNAP_KEY = 'docsign_inventory_snapshots';
 const MONTH_KEY = 'docsign_inventory_last_month';
 const SORT_KEY = 'docsign_inventory_sort';
+
+const HUES = ['#2563eb', '#f59e0b', '#16a34a', '#e11d48', '#0ea5e9', '#a855f7', '#14b8a6', '#64748b'];
 
 const now = () => new Date().toISOString();
 const monthOf = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
@@ -47,7 +48,13 @@ const persistSnaps = () => writeKey(SNAP_KEY, JSON.stringify(snapshots));
 
 function newId() { return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function fmt(n) { return new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n); }
 function fmtCell(n) { return new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }).format(n); }
+function fmtDate(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return '—';
+  return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
+}
 function parsePrice(v) { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : NaN; }
 function parseQty(v) { const n = parseInt(String(v), 10); return Number.isFinite(n) ? n : NaN; }
 const lineSum = (i) => i.price * i.qty;
@@ -331,8 +338,8 @@ function renderAnalytics() {
     '<div class="leg-row"><span class="leg-name">Нет данных</span></div>';
   const cur = monthOf(new Date());
   const series = snapshots.slice(-7).map(s => ({ month: s.month, total: s.total, live: false }));
-  if (!series.some(s => s.month === cur)) series.push({ month: cur, total: t, live: true });
-  else series[series.findIndex(s => s.month === cur)] = { month: cur, total: t, live: true };
+  const ci = series.findIndex(s => s.month === cur);
+  if (ci >= 0) series[ci] = { month: cur, total: t, live: true }; else series.push({ month: cur, total: t, live: true });
   els.aBars.innerHTML = barsSvg(series);
   els.aHistory.innerHTML = snapshots.slice().reverse().map(s =>
     '<div class="hist-row"><span class="hist-month">' + monthLabel(s.month) + '</span>' +
@@ -384,6 +391,7 @@ async function runExport(kind, btn) {
   btn.disabled = true;
   try {
     if (!items.length) { showSnack('Таблица пуста — нечего экспортировать', null); return; }
+    const { exportPdf, exportWord, exportExcel } = await import('./export.js');
     const ordered = visibleItems();
     if (kind === 'pdf') await exportPdf(ordered);
     else if (kind === 'word') await exportWord(ordered);
@@ -422,29 +430,3 @@ els.qty.addEventListener('input', updatePreview);
 els.qMinus.addEventListener('click', () => { const q = parseQty(els.qQty.value); els.qQty.value = Math.max(0, (Number.isFinite(q) ? q : 0) - 1); updateQuick(); });
 els.qPlus.addEventListener('click', () => { const q = parseQty(els.qQty.value); els.qQty.value = (Number.isFinite(q) ? q : 0) + 1; updateQuick(); });
 els.qQty.addEventListener('input', updateQuick);
-els.qPrice.addEventListener('input', updateQuick);
-els.qUnlock.addEventListener('click', () => { els.qFull.classList.add('open'); updateQuick(); });
-els.qSave.addEventListener('click', saveQuick);
-els.qCancel.addEventListener('click', () => els.qmodal.classList.remove('open'));
-els.search.addEventListener('input', () => { search = els.search.value.trim().toLowerCase(); render(); });
-els.sort.addEventListener('change', async () => { sortBy = els.sort.value; await writeKey(SORT_KEY, sortBy); render(); });
-
-els.tbody.addEventListener('click', (e) => {
-  const del = e.target.closest('[data-action="delete"]');
-  if (del) { e.stopPropagation(); deleteItem(del.dataset.id); return; }
-  const add = e.target.closest('[data-action="add"]');
-  if (add) { openModal(); return; }
-  const tr = e.target.closest('tr[data-id]');
-  if (tr) openQuick(tr.dataset.id);
-});
-
-[els.modal, els.qmodal, els.confirm, els.xmodal, els.sheet].forEach(ov => {
-  ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('open'); });
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { [els.modal, els.qmodal, els.confirm, els.xmodal, els.sheet].forEach(ov => ov.classList.remove('open')); els.apage.classList.remove('open'); }
-  if (e.key === 'Enter' && els.modal.classList.contains('open') && e.target.tagName === 'INPUT') { e.preventDefault(); saveItem(); }
-  if (e.key === 'Enter' && els.qmodal.classList.contains('open') && e.target.tagName === 'INPUT') { e.preventDefault(); saveQuick(); }
-});
-
-load();

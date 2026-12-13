@@ -5,8 +5,15 @@ export default defineConfig({
   build: {
     outDir: '../dist',
     emptyOutDir: true,
+    chunkSizeWarningLimit: 1600,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          pdf: ['pdfmake', 'pdfmake/build/vfs_fonts'],
+          excel: ['xlsx']
+        }
+      }
+    }
   },
-  server: {
-    port: 5173,
-  }
+  server: { port: 5173 }
 });
